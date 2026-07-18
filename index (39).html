@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="VH9lzv7CL7RytAvM8alFQCviDX71dBOdSCMZ-SsK3Vg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empire Brahma — Élevage Avicole de Qualité</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐓</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --gold:#C9A84C; --gold-light:#E8C97A; --dark:#1A2410; --green-deep:#2C3E1F; --green-mid:#3D5229; --cream:#F9F6EF; --white:#FFFFFF; --gray:#6B7280; }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Inter',sans-serif; color:var(--dark); background:var(--cream); line-height:1.6; }
+
+    /* NAV */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 5%; height:70px; background:rgba(26,36,16,0.97); border-bottom:1px solid rgba(201,168,76,0.3); }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--gold); text-decoration:none; }
+    .nav-logo span { color:var(--white); }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { color:rgba(255,255,255,0.8); text-decoration:none; font-size:0.875rem; font-weight:500; letter-spacing:0.05em; text-transform:uppercase; transition:color 0.2s; }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-cta { background:var(--gold); color:var(--dark)!important; padding:0.5rem 1.2rem; border-radius:4px; font-weight:600!important; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+    .hamburger span { display:block; width:24px; height:2px; background:var(--gold); border-radius:2px; }
+    .nav-mobile { display:none; position:fixed; top:70px; left:0; right:0; background:rgba(26,36,16,0.98); padding:1.5rem 5%; z-index:99; flex-direction:column; gap:1.25rem; border-bottom:1px solid rgba(201,168,76,0.2); }
+    .nav-mobile.open { display:flex; }
+    .nav-mobile a { color:rgba(255,255,255,0.8); text-decoration:none; font-size:1rem; font-weight:500; padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.07); }
+
+    /* HERO */
+    #accueil { min-height:100vh; display:flex; align-items:center; position:relative; overflow:hidden; background:var(--dark); padding-top:70px; }
+    .hero-bg { position:absolute; inset:0; background:linear-gradient(135deg,rgba(26,36,16,0.92) 0%,rgba(44,62,31,0.75) 60%,rgba(26,36,16,0.9) 100%); z-index:1; }
+
+    .hero-content { position:relative; z-index:2; padding:0 5%; max-width:720px; }
+    .hero-eyebrow { display:inline-block; font-size:0.75rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); border-left:3px solid var(--gold); padding-left:0.75rem; margin-bottom:1.5rem; }
+    .hero-title { font-family:'Playfair Display',serif; font-size:clamp(2.8rem,6vw,5rem); font-weight:900; line-height:1.05; color:var(--white); margin-bottom:1.5rem; }
+    .hero-title em { font-style:normal; color:var(--gold); }
+    .hero-sub { font-size:1.1rem; color:rgba(255,255,255,0.75); max-width:520px; margin-bottom:2.5rem; font-weight:300; line-height:1.8; }
+    .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+    .btn-primary { background:var(--gold); color:var(--dark); padding:0.85rem 2rem; border-radius:4px; font-weight:600; font-size:0.9rem; letter-spacing:0.05em; text-decoration:none; text-transform:uppercase; transition:background 0.2s,transform 0.2s; }
+    .btn-primary:hover { background:var(--gold-light); transform:translateY(-2px); }
+    .btn-outline { border:1.5px solid rgba(255,255,255,0.4); color:var(--white); padding:0.85rem 2rem; border-radius:4px; font-weight:500; font-size:0.9rem; letter-spacing:0.05em; text-decoration:none; text-transform:uppercase; transition:border-color 0.2s; }
+    .btn-outline:hover { border-color:var(--gold); }
+    .hero-stats { position:absolute; bottom:3rem; right:5%; z-index:2; display:flex; gap:2.5rem; }
+    .stat { text-align:center; }
+    .stat-num { display:block; font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--gold); line-height:1; }
+    .stat-label { font-size:0.72rem; color:rgba(255,255,255,0.6); letter-spacing:0.08em; text-transform:uppercase; margin-top:0.25rem; }
+
+    /* SECTIONS */
+    section { padding:6rem 5%; }
+    .section-eyebrow { font-size:0.72rem; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:0.75rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; line-height:1.15; color:var(--dark); margin-bottom:1rem; }
+    .section-title.light { color:var(--white); }
+    .section-divider { width:50px; height:3px; background:var(--gold); margin-bottom:1.5rem; }
+    .section-intro { font-size:1.05rem; color:var(--gray); max-width:580px; line-height:1.8; }
+
+    /* PRODUITS */
+    #produits { background:var(--white); }
+    .produits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2rem; margin-top:3rem; }
+    .produit-card { background:var(--cream); border-radius:8px; overflow:hidden; border:1px solid rgba(201,168,76,0.2); transition:transform 0.25s,box-shadow 0.25s; }
+    .produit-card:hover { transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,0.1); }
+    /* IMAGE 16:9 */
+    .produit-icon { background:var(--green-deep); width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:3.5rem; }
+    .produit-icon img.p-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .produit-icon-overlay { position:absolute; inset:0; background:rgba(0,0,0,0); display:flex; align-items:center; justify-content:center; gap:0.5rem; transition:background 0.3s; z-index:2; }
+    .produit-icon:hover .produit-icon-overlay { background:rgba(0,0,0,0.5); }
+    .produit-icon-btn { opacity:0; background:var(--gold); color:var(--dark); border:none; padding:0.5rem 1rem; border-radius:4px; font-size:0.75rem; font-weight:600; cursor:pointer; transition:opacity 0.3s; font-family:'Inter',sans-serif; }
+    .produit-icon:hover .produit-icon-btn { opacity:1; }
+    .produit-body { padding:1.75rem; }
+    .produit-body h3 { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:600; margin-bottom:0.5rem; }
+    .produit-body p { font-size:0.9rem; color:var(--gray); line-height:1.7; }
+    .produit-tag { display:inline-block; margin-top:1rem; background:rgba(201,168,76,0.15); color:var(--green-deep); font-size:0.72rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; padding:0.3rem 0.8rem; border-radius:20px; }
+    /* Bouton admin ajouter produit */
+    .btn-add-produit { display:none; align-items:center; gap:0.6rem; background:var(--gold); color:var(--dark); border:none; padding:0.85rem 1.75rem; border-radius:6px; font-family:'Inter',sans-serif; font-weight:700; font-size:0.9rem; cursor:pointer; margin-top:2.5rem; transition:background 0.2s,transform 0.2s; }
+    .btn-add-produit.visible { display:flex; }
+    .btn-add-produit:hover { background:var(--gold-light); transform:translateY(-2px); }
+
+    /* GALERIE */
+    #galerie { background:var(--green-deep); }
+    #galerie .section-intro { color:rgba(255,255,255,0.65); }
+    .galerie-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:3rem; }
+    .galerie-item { position:relative; border-radius:6px; overflow:hidden; aspect-ratio:4/3; background:var(--green-mid); cursor:pointer; }
+    .galerie-item.featured { grid-column:span 2; aspect-ratio:16/9; }
+    .galerie-item img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s; }
+    .galerie-item:hover img { transform:scale(1.05); }
+    .galerie-overlay { position:absolute; inset:0; background:rgba(26,36,16,0); display:flex; align-items:center; justify-content:center; transition:background 0.3s; z-index:2; }
+    .galerie-item:hover .galerie-overlay { background:rgba(26,36,16,0.5); }
+    .galerie-change-btn { opacity:0; background:var(--gold); color:var(--dark); border:none; padding:0.6rem 1.2rem; border-radius:4px; font-size:0.8rem; font-weight:600; cursor:pointer; transition:opacity 0.3s; font-family:'Inter',sans-serif; }
+    .galerie-item:hover .galerie-change-btn { opacity:1; }
+    .galerie-placeholder { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(255,255,255,0.4); font-size:2.5rem; gap:0.5rem; }
+    .galerie-placeholder p { font-size:0.78rem; font-weight:500; }
+
+    /* À PROPOS */
+    #apropos { background:var(--cream); }
+    .apropos-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; margin-top:3rem; }
+    .apropos-img-wrap { position:relative; cursor:pointer; }
+    .apropos-img-wrap:hover .apropos-change-overlay { opacity:1; }
+    .apropos-change-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.45); border-radius:8px; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity 0.3s; z-index:2; }
+    .apropos-change-btn { background:var(--gold); color:var(--dark); border:none; padding:0.6rem 1.4rem; border-radius:4px; font-size:0.82rem; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; }
+    .apropos-img-placeholder { width:100%; aspect-ratio:4/5; background:var(--green-deep); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(255,255,255,0.5); font-size:3rem; gap:0.75rem; }
+    .apropos-img-placeholder p { font-size:0.85rem; font-family:'Inter',sans-serif; }
+    .apropos-img-real { width:100%; aspect-ratio:4/5; border-radius:8px; display:block; }
+    .apropos-badge { position:absolute; bottom:-1.5rem; right:-1.5rem; background:var(--gold); color:var(--dark); border-radius:50%; width:110px; height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-shadow:0 8px 24px rgba(201,168,76,0.4); z-index:3; }
+    .apropos-badge strong { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; line-height:1; }
+    .apropos-badge span { font-size:0.65rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; }
+    .apropos-values { margin-top:2rem; display:flex; flex-direction:column; gap:1.25rem; }
+    .value-item { display:flex; gap:1rem; align-items:flex-start; }
+    .value-icon { flex-shrink:0; width:40px; height:40px; background:var(--green-deep); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .value-item h4 { font-weight:600; font-size:0.95rem; margin-bottom:0.2rem; }
+    .value-item p { font-size:0.875rem; color:var(--gray); }
+
+    /* CONTACT */
+    #contact { background:var(--dark); }
+    .contact-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:4rem; margin-top:3rem; }
+    .contact-info { display:flex; flex-direction:column; gap:1.75rem; }
+    .contact-item { display:flex; gap:1.25rem; align-items:flex-start; }
+    .contact-icon { width:48px; height:48px; background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.3); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+    .contact-item h4 { font-size:0.72rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:0.3rem; }
+    .contact-item p, .contact-item a { color:rgba(255,255,255,0.75); font-size:0.95rem; text-decoration:none; }
+    .contact-item a:hover { color:var(--gold); }
+    .contact-form { display:flex; flex-direction:column; gap:1.25rem; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .form-group { display:flex; flex-direction:column; gap:0.4rem; }
+    .form-group label { font-size:0.78rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+    .form-group input, .form-group textarea { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:4px; padding:0.85rem 1rem; color:var(--white); font-family:'Inter',sans-serif; font-size:0.9rem; transition:border-color 0.2s; width:100%; }
+    .form-group input::placeholder, .form-group textarea::placeholder { color:rgba(255,255,255,0.3); }
+    .form-group input:focus, .form-group textarea:focus { outline:none; border-color:var(--gold); }
+    .form-group textarea { resize:vertical; min-height:120px; }
+    .btn-submit { background:var(--gold); color:var(--dark); border:none; padding:1rem 2rem; border-radius:4px; font-family:'Inter',sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; transition:background 0.2s,transform 0.2s; align-self:flex-start; }
+    .btn-submit:hover { background:var(--gold-light); transform:translateY(-2px); }
+
+    /* WHATSAPP FLOTTANT */
+    .wa-float { position:fixed; bottom:2rem; left:2rem; z-index:998; display:flex; align-items:center; gap:0.75rem; cursor:pointer; }
+    .wa-btn { width:58px; height:58px; background:#25D366; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 20px rgba(37,211,102,0.5); transition:transform 0.2s,box-shadow 0.2s; text-decoration:none; font-size:1.6rem; }
+    .wa-btn:hover { transform:scale(1.1); box-shadow:0 6px 28px rgba(37,211,102,0.6); }
+    .wa-bubble { background:var(--white); color:var(--dark); padding:0.5rem 1rem; border-radius:20px; font-size:0.82rem; font-weight:600; box-shadow:0 4px 16px rgba(0,0,0,0.12); white-space:nowrap; opacity:0; transform:translateX(-10px); transition:all 0.3s; pointer-events:none; }
+    .wa-float:hover .wa-bubble { opacity:1; transform:translateX(0); }
+
+    /* COMPTEUR */
+    #compteurs { background:var(--green-deep); padding:4rem 5%; }
+    .compteurs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:2rem; max-width:900px; margin:0 auto; }
+    .compteur-item { text-align:center; }
+    .compteur-num { font-family:'Playfair Display',serif; font-size:3rem; font-weight:900; color:var(--gold); line-height:1; display:block; }
+    .compteur-label { font-size:0.85rem; color:rgba(255,255,255,0.7); margin-top:0.5rem; letter-spacing:0.05em; }
+
+    /* TÉMOIGNAGES */
+    #temoignages { background:var(--cream); padding:6rem 5%; }
+    .temoignages-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.75rem; margin-top:3rem; }
+    .temoignage-card { background:var(--white); border-radius:10px; padding:1.75rem; border:1px solid rgba(201,168,76,0.15); position:relative; box-shadow:0 4px 20px rgba(0,0,0,0.05); }
+    .temoignage-card::before { content:'"'; font-family:'Playfair Display',serif; font-size:5rem; color:var(--gold); opacity:0.2; position:absolute; top:-0.5rem; left:1rem; line-height:1; }
+    .temoignage-text { font-size:0.92rem; color:var(--gray); line-height:1.75; margin-bottom:1.25rem; font-style:italic; }
+    .temoignage-author { display:flex; align-items:center; gap:0.75rem; }
+    .temoignage-avatar { width:42px; height:42px; border-radius:50%; background:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:var(--gold); font-weight:700; font-family:'Playfair Display',serif; flex-shrink:0; }
+    .temoignage-name { font-weight:600; font-size:0.9rem; color:var(--dark); }
+    .temoignage-role { font-size:0.75rem; color:var(--gray); }
+    .stars { color:var(--gold); font-size:0.85rem; margin-bottom:0.5rem; }
+
+    /* HERO IMAGE PERSO */
+    .hero-img-bg { position:absolute; inset:0; z-index:0; overflow:hidden; }
+    .hero-img-bg img { width:100%; height:100%; object-fit:cover; }
+    .hero-img-bg-change { position:absolute; bottom:1rem; right:1rem; z-index:3; background:rgba(201,168,76,0.85); color:var(--dark); border:none; padding:0.4rem 0.9rem; border-radius:4px; font-size:0.75rem; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:none; }
+    .hero-img-bg-change.visible { display:block; }
+
+    /* FOOTER */
+    footer { background:#0F1A08; padding:2rem 5%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; border-top:1px solid rgba(201,168,76,0.2); }
+    .footer-logo { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--gold); }
+    .footer-copy { font-size:0.8rem; color:rgba(255,255,255,0.35); }
+
+    /* MODAL PHOTO */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999; align-items:center; justify-content:center; }
+    .modal-overlay.active { display:flex; }
+    .modal-box { background:var(--dark); border:1px solid rgba(201,168,76,0.3); border-radius:10px; padding:2rem; max-width:440px; width:90%; text-align:center; }
+    .modal-box h3 { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--white); margin-bottom:0.4rem; }
+    .modal-box > p { font-size:0.85rem; color:rgba(255,255,255,0.5); margin-bottom:1.25rem; }
+    .modal-upload-zone { border:2px dashed rgba(201,168,76,0.4); border-radius:8px; padding:2rem 1.5rem; cursor:pointer; transition:border-color 0.2s,background 0.2s; margin-bottom:1rem; }
+    .modal-upload-zone:hover { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+    .modal-upload-zone p { font-size:0.875rem; color:rgba(255,255,255,0.4); margin-top:0.5rem; }
+    #fileInput { display:none; }
+    .modal-preview { display:none; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; margin-bottom:1rem; }
+    .modal-preview.visible { display:block; }
+    .fit-options { display:none; margin-bottom:1rem; }
+    .fit-options p { font-size:0.75rem; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:0.08em; font-weight:600; margin-bottom:0.5rem; }
+    .fit-btns { display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; }
+    .fit-btn { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.7); padding:0.4rem 0.85rem; border-radius:4px; font-size:0.78rem; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; }
+    .fit-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .fit-btn.active { background:var(--gold); color:var(--dark); border-color:var(--gold); font-weight:700; }
+    .modal-btns { display:flex; gap:0.75rem; justify-content:center; margin-top:0.5rem; }
+    .btn-cancel { background:transparent; border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.6); padding:0.7rem 1.5rem; border-radius:4px; cursor:pointer; font-family:'Inter',sans-serif; font-size:0.875rem; }
+    .btn-cancel:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-confirm { background:var(--gold); color:var(--dark); border:none; padding:0.7rem 1.5rem; border-radius:4px; cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; font-size:0.875rem; }
+    .btn-confirm:hover { background:var(--gold-light); }
+    .btn-confirm:disabled { opacity:0.6; cursor:not-allowed; }
+
+    /* MODAL NOUVEAU PRODUIT */
+    .modal-np { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:1000; align-items:center; justify-content:center; }
+    .modal-np.active { display:flex; }
+    .modal-np-box { background:var(--dark); border:1px solid rgba(201,168,76,0.3); border-radius:10px; padding:2rem; max-width:460px; width:92%; }
+    .modal-np-box h3 { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--white); margin-bottom:1.5rem; }
+    .np-group { display:flex; flex-direction:column; gap:0.4rem; margin-bottom:1rem; }
+    .np-group label { font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+    .np-group input, .np-group select, .np-group textarea { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:0.75rem 1rem; color:var(--white); font-family:'Inter',sans-serif; font-size:0.9rem; width:100%; }
+    .np-group input:focus, .np-group select:focus, .np-group textarea:focus { outline:none; border-color:var(--gold); }
+    .np-group select option { background:var(--dark); }
+    .np-group textarea { resize:vertical; min-height:80px; }
+    .np-btns { display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem; }
+    .np-upload-zone { border:2px dashed rgba(201,168,76,0.4); border-radius:8px; padding:1.5rem; cursor:pointer; text-align:center; margin-bottom:0.5rem; }
+    .np-upload-zone:hover { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+    .np-upload-zone p { font-size:0.82rem; color:rgba(255,255,255,0.4); margin-top:0.4rem; }
+    #npFileInput { display:none; }
+    .np-preview { display:none; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; margin-bottom:0.5rem; }
+    .np-preview.visible { display:block; }
+
+    /* TOAST */
+    .toast { position:fixed; bottom:2rem; right:2rem; background:var(--green-deep); color:var(--white); padding:0.9rem 1.5rem; border-radius:6px; border-left:4px solid var(--gold); font-size:0.875rem; font-weight:500; opacity:0; transform:translateY(10px); transition:opacity 0.3s,transform 0.3s; z-index:9999; pointer-events:none; }
+    .toast.show { opacity:1; transform:translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width:900px) { .apropos-grid { grid-template-columns:1fr; } .apropos-img-wrap { display:none; } .contact-grid { grid-template-columns:1fr; } .galerie-grid { grid-template-columns:1fr 1fr; } .galerie-item.featured { grid-column:span 2; } .hero-stats { position:static; margin-top:3rem; } #accueil { flex-direction:column; justify-content:center; padding-bottom:3rem; } }
+    @media (max-width:640px) { .nav-links { display:none; } .hamburger { display:flex; } .galerie-grid { grid-template-columns:1fr; } .galerie-item.featured { grid-column:span 1; aspect-ratio:4/3; } .form-row { grid-template-columns:1fr; } section { padding:4rem 5%; } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#accueil" class="nav-logo">Empire <span>Brahma</span></a>
+  <ul class="nav-links">
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#produits">Nos Produits</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#temoignages">Avis</a></li>
+    <li><a href="#apropos">À Propos</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="#accueil" onclick="toggleMenu()">Accueil</a>
+  <a href="#produits" onclick="toggleMenu()">Nos Produits</a>
+  <a href="#galerie" onclick="toggleMenu()">Galerie</a>
+  <a href="#apropos" onclick="toggleMenu()">À Propos</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="accueil">
+  <div class="hero-img-bg" id="heroBg">
+    <img id="heroImg" src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1400&q=80" alt="Empire Brahma" />
+    <button class="hero-img-bg-change" id="btnHeroChange" onclick="ouvrirModal('hero',0)">📷 Changer la photo</button>
+  </div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Élevage Avicole Premium · Fatick, Sénégal</span>
+    <h1 class="hero-title">L'excellence<br>de la poule <em>Brahma</em></h1>
+    <p class="hero-sub">Empire Brahma vous propose des volailles de race pure, élevées avec soin dans un environnement naturel au cœur du Sénégal.</p>
+    <div class="hero-btns">
+      <a href="#produits" class="btn-primary">Nos Produits</a>
+      <a href="#contact" class="btn-outline">Nous Contacter</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Race Pure</span></div>
+    <div class="stat"><span class="stat-num">Bio</span><span class="stat-label">Élevage Naturel</span></div>
+    <div class="stat"><span class="stat-num">🇸🇳</span><span class="stat-label">Sénégal</span></div>
+  </div>
+</section>
+
+<!-- COMPTEURS -->
+<div id="compteurs">
+  <div class="compteurs-grid">
+    <div class="compteur-item">
+      <span class="compteur-num" data-target="200">0</span>
+      <span class="compteur-label">Poussins vendus</span>
+    </div>
+    <div class="compteur-item">
+      <span class="compteur-num" data-target="80">0</span>
+      <span class="compteur-label">Clients satisfaits</span>
+    </div>
+    <div class="compteur-item">
+      <span class="compteur-num" data-target="500">0</span>
+      <span class="compteur-label">Œufs produits / mois</span>
+    </div>
+    <div class="compteur-item">
+      <span class="compteur-num" data-target="3">0</span>
+      <span class="compteur-label">Années d'expérience</span>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUITS -->
+<section id="produits">
+  <div class="section-eyebrow">Ce que nous offrons</div>
+  <h2 class="section-title">Nos Produits &amp; Services</h2>
+  <div class="section-divider"></div>
+  <p class="section-intro">Nous proposons des poules Brahma de qualité supérieure, adaptées aussi bien à l'élevage qu'à la production d'œufs et de viande.</p>
+
+  <!-- Produits fixes -->
+  <div class="produits-grid" id="produits-fixes">
+    <div class="produit-card">
+      <div class="produit-icon" id="picon-0"><span id="pemoji-0">🐔</span>
+        <div class="produit-icon-overlay"><button class="produit-icon-btn" onclick="ouvrirModal('produit',0)">📷 Changer</button></div>
+      </div>
+      <div class="produit-body"><h3>Poussins Brahma</h3><p>Des poussins en bonne santé, issus de reproducteurs sélectionnés, prêts à démarrer votre élevage.</p><span class="produit-tag">Disponible</span></div>
+    </div>
+    <div class="produit-card">
+      <div class="produit-icon" id="picon-1"><span id="pemoji-1">🥚</span>
+        <div class="produit-icon-overlay"><button class="produit-icon-btn" onclick="ouvrirModal('produit',1)">📷 Changer</button></div>
+      </div>
+      <div class="produit-body"><h3>Œufs Brahma</h3><p>Des œufs fertiles de grande taille pour l'incubation, ou des œufs de consommation d'une fraîcheur garantie.</p><span class="produit-tag">Disponible</span></div>
+    </div>
+    <div class="produit-card">
+      <div class="produit-icon" id="picon-2"><span id="pemoji-2">🐓</span>
+        <div class="produit-icon-overlay"><button class="produit-icon-btn" onclick="ouvrirModal('produit',2)">📷 Changer</button></div>
+      </div>
+      <div class="produit-body"><h3>Reproducteurs</h3><p>Coqs et poules adultes de race pure, soigneusement sélectionnés pour améliorer votre cheptel.</p><span class="produit-tag">Sur commande</span></div>
+    </div>
+    <div class="produit-card">
+      <div class="produit-icon" id="picon-3"><span id="pemoji-3">📋</span>
+        <div class="produit-icon-overlay"><button class="produit-icon-btn" onclick="ouvrirModal('produit',3)">📷 Changer</button></div>
+      </div>
+      <div class="produit-body"><h3>Conseils &amp; Suivi</h3><p>Nous accompagnons les nouveaux éleveurs avec des conseils pratiques sur l'alimentation et la santé animale.</p><span class="produit-tag">Gratuit</span></div>
+    </div>
+  </div>
+
+  <!-- Produits dynamiques (Firebase) -->
+  <div class="produits-grid" id="produits-extra" style="margin-top:1rem;"></div>
+
+  <!-- Bouton admin (visible après auth) -->
+  <button class="btn-add-produit" id="btnAjouterProduit" onclick="ouvrirNouveauProduit()">
+    <span style="font-size:1.3rem">➕</span> Ajouter un nouveau produit
+  </button>
+</section>
+
+<!-- GALERIE -->
+<section id="galerie">
+  <div class="section-eyebrow" style="color:var(--gold-light)">Notre Ferme</div>
+  <h2 class="section-title light">Galerie Photos</h2>
+  <div class="section-divider"></div>
+  <p class="section-intro">Survolez une photo et cliquez sur <strong style="color:var(--gold)">Changer la photo</strong> pour mettre à jour depuis votre appareil.</p>
+  <div class="galerie-grid">
+    <div class="galerie-item featured" data-index="0">
+      <div class="galerie-placeholder" id="ph-0"><span>📷</span><p>Photo principale</p></div>
+      <div class="galerie-overlay"><button class="galerie-change-btn" onclick="ouvrirModal('galerie',0)">📷 Changer la photo</button></div>
+    </div>
+    <div class="galerie-item" data-index="1">
+      <div class="galerie-placeholder" id="ph-1"><span>🐔</span><p>Photo 2</p></div>
+      <div class="galerie-overlay"><button class="galerie-change-btn" onclick="ouvrirModal('galerie',1)">📷 Changer la photo</button></div>
+    </div>
+    <div class="galerie-item" data-index="2">
+      <div class="galerie-placeholder" id="ph-2"><span>🥚</span><p>Photo 3</p></div>
+      <div class="galerie-overlay"><button class="galerie-change-btn" onclick="ouvrirModal('galerie',2)">📷 Changer la photo</button></div>
+    </div>
+    <div class="galerie-item" data-index="3">
+      <div class="galerie-placeholder" id="ph-3"><span>🌿</span><p>Photo 4</p></div>
+      <div class="galerie-overlay"><button class="galerie-change-btn" onclick="ouvrirModal('galerie',3)">📷 Changer la photo</button></div>
+    </div>
+    <div class="galerie-item" data-index="4">
+      <div class="galerie-placeholder" id="ph-4"><span>🏡</span><p>Photo 5</p></div>
+      <div class="galerie-overlay"><button class="galerie-change-btn" onclick="ouvrirModal('galerie',4)">📷 Changer la photo</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section id="temoignages">
+  <div class="section-eyebrow">Ce qu'ils disent</div>
+  <h2 class="section-title">Témoignages Clients</h2>
+  <div class="section-divider"></div>
+  <p class="section-intro">Ils nous font confiance et reviennent. Voici ce que nos clients disent d'Empire Brahma.</p>
+  <div class="temoignages-grid">
+    <div class="temoignage-card">
+      <div class="stars">★★★★★</div>
+      <p class="temoignage-text">J'ai commandé 20 poussins Brahma chez Empire Brahma et je suis très satisfait. Les poussins étaient en excellente santé, bien développés. Ngor m'a accompagné avec des conseils pratiques. Je recommande vivement !</p>
+      <div class="temoignage-author">
+        <div class="temoignage-avatar">M</div>
+        <div><div class="temoignage-name">Mbaye Gueye</div><div class="temoignage-role">Éleveur, Fatick</div></div>
+      </div>
+    </div>
+    <div class="temoignage-card">
+      <div class="stars">★★★★★</div>
+      <p class="temoignage-text">Les œufs que j'ai achetés pour l'incubation étaient de très bonne qualité. Taux d'éclosion exceptionnel ! Empire Brahma propose vraiment des produits sérieux. Je suis client fidèle depuis le début.</p>
+      <div class="temoignage-author">
+        <div class="temoignage-avatar">I</div>
+        <div><div class="temoignage-name">Ismaïla Dieng</div><div class="temoignage-role">Aviculteur, Kaolack</div></div>
+      </div>
+    </div>
+    <div class="temoignage-card">
+      <div class="stars">★★★★★</div>
+      <p class="temoignage-text">Excellent service ! Les reproducteurs que j'ai achetés sont magnifiques, des animaux costauds et en pleine forme. La livraison était rapide et Ngor a pris soin de tout expliquer. Bravo Empire Brahma !</p>
+      <div class="temoignage-author">
+        <div class="temoignage-avatar">B</div>
+        <div><div class="temoignage-name">Babou Dieng</div><div class="temoignage-role">Éleveur, Diourbel</div></div>
+      </div>
+    </div>
+    <div class="temoignage-card">
+      <div class="stars">★★★★★</div>
+      <p class="temoignage-text">Je cherchais des poules Brahma de qualité depuis longtemps. Empire Brahma m'a fourni exactement ce que je voulais. Les animaux sont robustes, bien nourris et le suivi après-vente est remarquable. Merci !</p>
+      <div class="temoignage-author">
+        <div class="temoignage-avatar">I</div>
+        <div><div class="temoignage-name">Ibrahima Faye</div><div class="temoignage-role">Agriculteur, Thiès</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- À PROPOS -->
+<section id="apropos">
+  <div class="apropos-grid">
+    <div class="apropos-img-wrap" id="apropos-wrap">
+      <div class="apropos-img-placeholder" id="apropos-placeholder"><span>🐓</span><p>Votre ferme</p></div>
+      <div class="apropos-change-overlay"><button class="apropos-change-btn" onclick="ouvrirModal('apropos',0)">📷 Changer la photo</button></div>
+      <div class="apropos-badge"><strong>100%</strong><span>Race Pure<br>Brahma</span></div>
+    </div>
+    <div class="apropos-text">
+      <div class="section-eyebrow">Notre histoire</div>
+      <h2 class="section-title">À Propos d'Empire Brahma</h2>
+      <div class="section-divider"></div>
+      <p style="color:var(--gray);line-height:1.85;margin-bottom:1rem;">Empire Brahma est un élevage avicole spécialisé dans la poule Brahma, installé à Sass Ndiafadji, Fatick, au Sénégal. Notre mission est de promouvoir cette race exceptionnelle, connue pour sa robustesse et sa qualité de viande.</p>
+      <p style="color:var(--gray);line-height:1.85;">Nous croyons en un élevage responsable et naturel, respectueux des animaux et de l'environnement.</p>
+      <div class="apropos-values">
+        <div class="value-item"><div class="value-icon">✅</div><div><h4>Qualité Garantie</h4><p>Chaque animal est suivi de sa naissance jusqu'à la livraison.</p></div></div>
+        <div class="value-item"><div class="value-icon">🌿</div><div><h4>Élevage Naturel</h4><p>Alimentation saine, espace suffisant, sans produits chimiques nocifs.</p></div></div>
+        <div class="value-item"><div class="value-icon">🤝</div><div><h4>Service Client</h4><p>Disponible pour répondre à toutes vos questions avant et après achat.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-eyebrow">Nous joindre</div>
+  <h2 class="section-title light">Contactez-nous</h2>
+  <div class="section-divider"></div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Adresse</h4><p>Sass Ndiafadji, Fatick<br>Sénégal</p></div></div>
+      <div class="contact-item"><div class="contact-icon">📞</div><div><h4>Téléphone</h4><a href="tel:+221772458752">+221 77 245 87 52</a></div></div>
+      <div class="contact-item"><div class="contact-icon">✉️</div><div><h4>E-mail</h4><a href="mailto:ngorgueye36@gmail.com">ngorgueye36@gmail.com</a></div></div>
+      <div class="contact-item"><div class="contact-icon">🕐</div><div><h4>Disponibilité</h4><p>Lundi – Samedi · 8h00 – 18h00</p></div></div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group"><label>Votre nom</label><input type="text" id="f-nom" placeholder="Ex : Amadou Diallo" /></div>
+        <div class="form-group"><label>Téléphone</label><input type="tel" id="f-tel" placeholder="7X XXX XX XX" /></div>
+      </div>
+      <div class="form-group"><label>Objet</label><input type="text" id="f-objet" placeholder="Commander des poussins..." /></div>
+      <div class="form-group"><label>Message</label><textarea id="f-msg" placeholder="Décrivez votre besoin..."></textarea></div>
+      <button class="btn-submit" onclick="envoyerWhatsApp()">📱 Envoyer via WhatsApp →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Empire Brahma</div>
+  <p class="footer-copy">© 2025 Empire Brahma · Sass Ndiafadji, Fatick, Sénégal</p>
+</footer>
+
+<!-- MODAL PHOTO -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)fermerModal()">
+  <div class="modal-box">
+    <h3>Changer la photo</h3>
+    <p>Choisissez une photo depuis votre appareil</p>
+    <div class="modal-upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:2.5rem">📁</div>
+      <p>Appuyez ici pour choisir une photo</p>
+    </div>
+    <img id="modalPreview" class="modal-preview" alt="Aperçu" />
+    <input type="file" id="fileInput" accept="image/*" onchange="previewerImage(event)" />
+    <div class="fit-options" id="fitOptions">
+      <p>📐 Comment afficher l'image ?</p>
+      <div class="fit-btns">
+        <button class="fit-btn active" id="btn-cover" onclick="changerFit('cover')">🔲 Remplir</button>
+        <button class="fit-btn" id="btn-contain" onclick="changerFit('contain')">🖼️ Tout voir</button>
+        <button class="fit-btn" id="btn-fill" onclick="changerFit('fill')">↔️ Étirer</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fermerModal()">Annuler</button>
+      <button class="btn-confirm" id="btnConfirm" onclick="confirmerImage()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOUVEAU PRODUIT -->
+<div class="modal-np" id="modalNP" onclick="if(event.target===this)fermerNouveauProduit()">
+  <div class="modal-np-box">
+    <h3>➕ Nouveau Produit</h3>
+    <div class="np-group">
+      <label>Nom du produit *</label>
+      <input type="text" id="np-nom" placeholder="Ex : Race Cou Nu, Poulet Local..." />
+    </div>
+    <div class="np-group">
+      <label>Description *</label>
+      <textarea id="np-desc" placeholder="Décrivez le produit..."></textarea>
+    </div>
+    <div class="np-group">
+      <label>Disponibilité</label>
+      <select id="np-dispo">
+        <option value="Disponible">Disponible</option>
+        <option value="Sur commande">Sur commande</option>
+        <option value="Bientôt disponible">Bientôt disponible</option>
+        <option value="Épuisé">Épuisé</option>
+      </select>
+    </div>
+    <div class="np-group">
+      <label>Icône</label>
+      <select id="np-emoji">
+        <option value="🐔">🐔 Poule</option>
+        <option value="🐓">🐓 Coq</option>
+        <option value="🥚">🥚 Œufs</option>
+        <option value="🐣">🐣 Poussin</option>
+        <option value="🌿">🌿 Nature</option>
+        <option value="⭐">⭐ Premium</option>
+        <option value="🏆">🏆 Sélection</option>
+      </select>
+    </div>
+    <div class="np-group">
+      <label>Photo (optionnel)</label>
+      <div class="np-upload-zone" onclick="document.getElementById('npFileInput').click()">
+        <div style="font-size:2rem">📷</div>
+        <p>Appuyez pour choisir une photo</p>
+      </div>
+      <img id="np-preview" class="np-preview" alt="Aperçu" />
+      <input type="file" id="npFileInput" accept="image/*" onchange="npPreviewImage(event)" />
+    </div>
+    <div class="np-btns">
+      <button class="btn-cancel" onclick="fermerNouveauProduit()">Annuler</button>
+      <button class="btn-confirm" id="btnNPConfirm" onclick="sauvegarderNouveauProduit()">Ajouter ✅</button>
+    </div>
+  </div>
+</div>
+
+<!-- WHATSAPP FLOTTANT -->
+<div class="wa-float">
+  <span class="wa-bubble">Contactez-nous sur WhatsApp</span>
+  <a class="wa-btn" href="https://wa.me/221772458752" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── FIREBASE ──
+  firebase.initializeApp({
+    apiKey: "AIzaSyBs28loRRlggfIf3HojKekSeK5qpzexN8Q",
+    authDomain: "empire-brahma.firebaseapp.com",
+    databaseURL: "https://empire-brahma-default-rtdb.firebaseio.com",
+    projectId: "empire-brahma",
+    storageBucket: "empire-brahma.firebasestorage.app",
+    messagingSenderId: "305774029904",
+    appId: "1:305774029904:web:af10b57f90d4c98175f555"
+  });
+  var db = firebase.database();
+
+  // ── ÉTAT ──
+  var MOT_DE_PASSE = 'Brahma87';
+  var sessionOK = false;
+  var modeModal = null;
+  var indexModal = null;
+  var dataUrlEnAttente = null;
+  var fitActuel = 'cover';
+  var npDataUrl = null;
+
+  // ── CHARGER PHOTOS ──
+  function chargerPhotos() {
+    db.ref('galerie').once('value').then(function(snap) {
+      if (!snap.exists()) return;
+      var data = snap.val();
+      if (data.photos) {
+        Object.keys(data.photos).forEach(function(key) {
+          var idx = key.replace('photo_','');
+          var val = data.photos[key];
+          if (val) appliquerGalerie(idx, typeof val==='string'?val:val.url, typeof val==='string'?'cover':(val.fit||'cover'));
+        });
+      }
+      if (data.produits) {
+        Object.keys(data.produits).forEach(function(key) {
+          var idx = key.replace('produit_','');
+          var val = data.produits[key];
+          if (val) appliquerProduit(idx, typeof val==='string'?val:val.url, typeof val==='string'?'cover':(val.fit||'cover'));
+        });
+      }
+      if (data.apropos) appliquerApropos(data.apropos.url, data.apropos.fit||'cover');
+    });
+  }
+
+  // ── CHARGER PRODUITS EXTRA ──
+  function chargerProduitsExtra() {
+    db.ref('produits_extra').once('value').then(function(snap) {
+      if (!snap.exists()) return;
+      Object.entries(snap.val()).forEach(function(entry) {
+        afficherCarteExtra(entry[0], entry[1]);
+      });
+    });
+  }
+
+  function appliquerGalerie(idx, url, fit) {
+    var item = document.querySelector('.galerie-item[data-index="'+idx+'"]');
+    if (!item) return;
+    var ph = document.getElementById('ph-'+idx); if (ph) ph.remove();
+    var ex = item.querySelector('img.g-img'); if (ex) ex.remove();
+    var img = document.createElement('img');
+    img.className = 'g-img';
+    img.src = url;
+    img.style.cssText = 'width:100%;height:100%;object-fit:'+fit+';transition:transform 0.4s;';
+    item.insertBefore(img, item.querySelector('.galerie-overlay'));
+  }
+
+  function appliquerProduit(idx, url, fit) {
+    var icon = document.getElementById('picon-'+idx);
+    if (!icon) return;
+    var em = document.getElementById('pemoji-'+idx); if (em) em.remove();
+    var ex = icon.querySelector('img.p-img'); if (ex) ex.remove();
+    var img = document.createElement('img');
+    img.className = 'p-img';
+    img.src = url;
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:'+fit+';';
+    icon.insertBefore(img, icon.querySelector('.produit-icon-overlay'));
+  }
+
+  function appliquerApropos(url, fit) {
+    var wrap = document.getElementById('apropos-wrap');
+    var ph = document.getElementById('apropos-placeholder'); if (ph) ph.remove();
+    var ex = wrap.querySelector('img.a-img'); if (ex) ex.remove();
+    var img = document.createElement('img');
+    img.className = 'a-img apropos-img-real';
+    img.src = url; img.style.objectFit = fit;
+    wrap.insertBefore(img, wrap.querySelector('.apropos-change-overlay'));
+  }
+
+  // ── MODAL PHOTO ──
+  function ouvrirModal(mode, idx) {
+    if (!sessionOK) {
+      var saisi = prompt('🔒 Mot de passe administrateur :');
+      if (saisi === null) return;
+      if (saisi !== MOT_DE_PASSE) { alert('❌ Mot de passe incorrect.'); return; }
+      sessionOK = true;
+      document.getElementById('btnAjouterProduit').classList.add('visible');
+      document.getElementById('btnHeroChange').classList.add('visible');
+    }
+    modeModal = mode; indexModal = idx;
+    dataUrlEnAttente = null; fitActuel = 'cover';
+    changerFit('cover');
+    document.getElementById('modal').classList.add('active');
+    document.getElementById('modalPreview').classList.remove('visible');
+    document.getElementById('modalPreview').style.objectFit = 'cover';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('uploadZone').style.display = 'block';
+    document.getElementById('fitOptions').style.display = 'none';
+  }
+
+  function fermerModal() {
+    document.getElementById('modal').classList.remove('active');
+    modeModal = null; indexModal = null; dataUrlEnAttente = null;
+  }
+
+  function previewerImage(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var canvas = document.createElement('canvas');
+      var image = new Image();
+      image.onload = function() {
+        var MAX = 900, w = image.width, h = image.height;
+        if (w > MAX) { h = Math.round(h*MAX/w); w = MAX; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(image,0,0,w,h);
+        dataUrlEnAttente = canvas.toDataURL('image/jpeg',0.8);
+        var prev = document.getElementById('modalPreview');
+        prev.src = dataUrlEnAttente; prev.style.objectFit = fitActuel;
+        prev.classList.add('visible');
+        document.getElementById('uploadZone').style.display = 'none';
+        document.getElementById('fitOptions').style.display = 'block';
+      };
+      image.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function changerFit(fit) {
+    fitActuel = fit;
+    ['cover','contain','fill'].forEach(function(f) {
+      document.getElementById('btn-'+f).classList.toggle('active', f===fit);
+    });
+    var prev = document.getElementById('modalPreview');
+    if (prev.classList.contains('visible')) prev.style.objectFit = fit;
+  }
+
+  function confirmerImage() {
+    if (!dataUrlEnAttente) { alert('Veuillez choisir une photo.'); return; }
+    var btn = document.getElementById('btnConfirm');
+    btn.textContent = 'Sauvegarde...'; btn.disabled = true;
+    var chemin;
+    if (modeModal==='galerie') chemin = 'galerie/photos/photo_'+indexModal;
+    else if (modeModal==='produit') chemin = 'galerie/produits/produit_'+indexModal;
+    else if (modeModal==='apropos') chemin = 'galerie/apropos';
+    else if (modeModal==='hero') chemin = 'galerie/hero';
+    var valeur = (modeModal==='apropos') ? {url:dataUrlEnAttente,fit:fitActuel} : {url:dataUrlEnAttente,fit:fitActuel};
+    db.ref(chemin).set(valeur).then(function() {
+      if (modeModal==='galerie') appliquerGalerie(indexModal, dataUrlEnAttente, fitActuel);
+      else if (modeModal==='produit') appliquerProduit(indexModal, dataUrlEnAttente, fitActuel);
+      else if (modeModal==='apropos') appliquerApropos(dataUrlEnAttente, fitActuel);
+      else if (modeModal==='hero') { document.getElementById('heroImg').src = dataUrlEnAttente; }
+      fermerModal();
+      afficherToast('✅ Photo sauvegardée !');
+    }).catch(function() {
+      afficherToast('❌ Erreur. Vérifiez les règles Firebase.');
+    }).finally(function() {
+      btn.textContent = 'Confirmer'; btn.disabled = false;
+    });
+  }
+
+  // ── NOUVEAU PRODUIT ──
+  function ouvrirNouveauProduit() {
+    if (!sessionOK) {
+      var saisi = prompt('🔒 Mot de passe administrateur :');
+      if (saisi === null) return;
+      if (saisi !== MOT_DE_PASSE) { alert('❌ Mot de passe incorrect.'); return; }
+      sessionOK = true;
+      document.getElementById('btnAjouterProduit').classList.add('visible');
+      document.getElementById('btnHeroChange').classList.add('visible');
+    }
+    npDataUrl = null;
+    document.getElementById('np-nom').value = '';
+    document.getElementById('np-desc').value = '';
+    document.getElementById('np-dispo').value = 'Disponible';
+    document.getElementById('np-emoji').value = '🐔';
+    document.getElementById('np-preview').classList.remove('visible');
+    document.getElementById('npFileInput').value = '';
+    document.querySelector('.np-upload-zone').style.display = 'block';
+    document.getElementById('modalNP').classList.add('active');
+  }
+
+  function fermerNouveauProduit() {
+    document.getElementById('modalNP').classList.remove('active');
+  }
+
+  function npPreviewImage(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var canvas = document.createElement('canvas');
+      var image = new Image();
+      image.onload = function() {
+        var MAX = 900, w = image.width, h = image.height;
+        if (w > MAX) { h = Math.round(h*MAX/w); w = MAX; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(image,0,0,w,h);
+        npDataUrl = canvas.toDataURL('image/jpeg',0.8);
+        var prev = document.getElementById('np-preview');
+        prev.src = npDataUrl; prev.classList.add('visible');
+        document.querySelector('.np-upload-zone').style.display = 'none';
+      };
+      image.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function sauvegarderNouveauProduit() {
+    var nom = document.getElementById('np-nom').value.trim();
+    var desc = document.getElementById('np-desc').value.trim();
+    var dispo = document.getElementById('np-dispo').value;
+    var emoji = document.getElementById('np-emoji').value;
+    if (!nom || !desc) { alert('Veuillez remplir le nom et la description.'); return; }
+    var btn = document.getElementById('btnNPConfirm');
+    btn.textContent = 'Sauvegarde...'; btn.disabled = true;
+    var id = 'p' + Date.now();
+    var data = { nom:nom, desc:desc, dispo:dispo, emoji:emoji, url:npDataUrl||null, fit:'cover' };
+    try {
+      await db.ref('produits_extra/'+id).set(data);
+      afficherCarteExtra(id, data);
+      fermerNouveauProduit();
+      afficherToast('✅ Produit "'+nom+'" ajouté !');
+    } catch(e) {
+      afficherToast('❌ Erreur. Réessayez.');
+    } finally {
+      btn.textContent = 'Ajouter ✅'; btn.disabled = false;
+    }
+  }
+
+  function afficherCarteExtra(id, p) {
+    var grid = document.getElementById('produits-extra');
+    var card = document.createElement('div');
+    card.className = 'produit-card'; card.id = 'card-'+id;
+    var iconHtml = '<div class="produit-icon" id="picon-ex-'+id+'">';
+    if (p.url) {
+      iconHtml += '<img class="p-img" src="'+p.url+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:'+(p.fit||'cover')+'" />';
+    } else {
+      iconHtml += '<span style="font-size:3.5rem">'+p.emoji+'</span>';
+    }
+    iconHtml += '<div class="produit-icon-overlay"><button class="produit-icon-btn" onclick="ouvrirModal(\'produit-ex\',\''+id+'\')">📷 Changer</button>';
+    if (sessionOK) iconHtml += '<button class="produit-icon-btn" style="background:#c0392b;margin-left:4px" onclick="supprimerExtra(\''+id+'\')">🗑️</button>';
+    iconHtml += '</div></div>';
+    card.innerHTML = iconHtml + '<div class="produit-body"><h3>'+p.nom+'</h3><p>'+p.desc+'</p><span class="produit-tag">'+p.dispo+'</span></div>';
+    grid.appendChild(card);
+  }
+
+  async function supprimerExtra(id) {
+    if (!confirm('Supprimer ce produit ?')) return;
+    await db.ref('produits_extra/'+id).remove();
+    var card = document.getElementById('card-'+id); if (card) card.remove();
+    afficherToast('🗑️ Produit supprimé.');
+  }
+
+  // ── NAV ──
+  // ── HERO IMAGE PERSONNALISÉE ──
+  (function() {
+    db.ref('galerie/hero').once('value').then(function(snap) {
+      if (snap.exists() && snap.val().url) {
+        document.getElementById('heroImg').src = snap.val().url;
+      }
+    });
+  })();
+
+  // ── COMPTEUR ANIMÉ ──
+  function animerCompteurs() {
+    document.querySelectorAll('.compteur-num').forEach(function(el) {
+      var target = parseInt(el.getAttribute('data-target'));
+      var current = 0;
+      var step = Math.ceil(target / 60);
+      var timer = setInterval(function() {
+        current = Math.min(current + step, target);
+        el.textContent = current + (target >= 100 ? '+' : '');
+        if (current >= target) clearInterval(timer);
+      }, 30);
+    });
+  }
+  var compteursStarted = false;
+  var observer = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting && !compteursStarted) {
+      compteursStarted = true;
+      animerCompteurs();
+    }
+  }, { threshold: 0.3 });
+  var comptEl = document.getElementById('compteurs');
+  if (comptEl) observer.observe(comptEl);
+
+  // ── ENVOYER VIA WHATSAPP ──
+  function envoyerWhatsApp() {
+    var nom = document.getElementById('f-nom').value.trim();
+    var tel = document.getElementById('f-tel').value.trim();
+    var objet = document.getElementById('f-objet').value.trim();
+    var msg = document.getElementById('f-msg').value.trim();
+    if (!nom || !objet || !msg) { alert('Veuillez remplir au moins le nom, l\'objet et le message.'); return; }
+    var texte = '🐔 *Empire Brahma - Nouveau message*\n\n' +
+      '*Nom :* ' + nom + '\n' +
+      (tel ? '*Tél :* ' + tel + '\n' : '') +
+      '*Objet :* ' + objet + '\n\n' +
+      '*Message :* ' + msg;
+    var url = 'https://wa.me/221772458752?text=' + encodeURIComponent(texte);
+    window.open(url, '_blank');
+  }
+
+  // ── BOUTON HERO CHANGE (visible après auth) ──
+  function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+
+  function envoyerMessage() {
+    var champs = ['f-nom','f-tel','f-objet','f-msg'];
+    if (!champs.every(function(id){return document.getElementById(id).value.trim();})) {
+      alert('Veuillez remplir tous les champs.'); return;
+    }
+    var btn = document.querySelector('.btn-submit');
+    btn.textContent = '✅ Message envoyé !'; btn.style.background='#3D5229'; btn.style.color='#fff';
+    setTimeout(function(){
+      btn.textContent='Envoyer le message →'; btn.style.background=''; btn.style.color='';
+      champs.forEach(function(id){document.getElementById(id).value='';});
+    },3000);
+  }
+
+  function afficherToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},3500);
+  }
+
+  // ── INIT ──
+  chargerPhotos();
+  chargerProduitsExtra();
+</script>
+</body>
+</html>
